@@ -15,45 +15,48 @@ The repository holds the documentation and licence texts. The binaries and the m
   `avfilter` or `swscale`, no network code, and no hardware or external library auto-detection.
 - **Licence switches:** `--disable-gpl --disable-nonfree --disable-version3`. The resulting libraries are therefore
   under the GNU Lesser General Public License, version 2.1 or later.
-- **Profile `p2`:** a decode-only component set for audio playback and analysis.
-  - Decoders: `mp3float`, `aac`, `alac`, `flac`, `vorbis`, `wmav1`, `wmav2`, `wmapro`, and PCM (`u8`, `s8`,
-    `s16le/be`, `s24le/be`, `s32le/be`, `f32le/be`, `f64le/be`).
-  - Demuxers: `mp3`, `mov` (MP4 / M4A), `aac`, `asf`, `wav`, `flac`, `ogg`, `aiff`.
-  - Parsers: `mpegaudio`, `aac`, `flac`.
-  - Protocol: `file` only. No encoders, muxers or bitstream filters.
+- **Profile `p3`:** a decode-only component set for audio playback and analysis.
+  - Decoders: `mp3float`, `alac`, `flac`, `vorbis`, and PCM (`u8`, `s8`, `s16le/be`, `s24le/be`, `s32le/be`,
+    `f32le/be`, `f64le/be`).
+  - Demuxers: `mp3`, `mov` (MP4 / M4A), `wav`, `flac`, `ogg`, `aiff`.
+  - Parsers: `mpegaudio`, `flac`.
+  - Protocol: `file` only. No encoders, muxers or bitstream filters; no AAC or WMA.
 
 ## Releases
 
-Each release is named `<ffmpeg version>-<profile>-<target>`, for example `8.0.3-p2-W1`, and carries:
+Each release is tagged `ffmpeg-<ffmpeg version>-<profile>` and carries one archive per target and the
+corresponding source:
 
 | Asset | Content |
 |---|---|
-| `ffmpeg-<version>-<profile>-<target>.zip` | The build: `bin/` (DLLs), `lib/` (import libraries and `.def` files), `include/`, `licenses/`, and `BUILDINFO.txt` with the exact configure line and toolchain versions. |
-| `ffmpeg-<version>-<profile>-corresponding-source.tar` | The LGPL corresponding source: the upstream tarball and its signature, the build scripts, and the build information of every target built from it. |
-| `SHA256SUMS` | The SHA-256 of every asset above. |
+| `ffmpeg-<version>-<profile>-<target>.tar` | The build: `artifact/` with `bin/` (DLLs), `lib/` (MSVC and mingw import libraries, `.def` files), `def/`, `include/`, `licenses/` (FFmpeg's licence texts and the mingw-w64 runtime licence), `BUILDINFO.txt` (the exact configure line and toolchain versions) and `FINALIZE-W1.txt` (how the MSVC import libraries were made), plus `artifact.manifest` (the SHA-256 of every file). |
+| `ffmpeg-<version>-<profile>-corresponding-source.tar` | The LGPL corresponding source: the upstream tarball, its signature and FFmpeg's signing key, the build scripts, a test program and the build records; see its `README.txt`. |
+
+The SHA-256 of both assets is given in the release notes.
 
 | Release | FFmpeg | Target | Status |
 |---|---|---|---|
-| `8.0.3-p2-W1` | 8.0.3 | Windows x64 (mingw-w64 GCC cross-build; MSVC import libraries) | in preparation |
+| `ffmpeg-8.0.3-p3` | 8.0.3 | Windows x64 (mingw-w64 GCC cross-build; MSVC import libraries) | published |
 
 ## Verifying a download
 
 ```sh
-sha256sum -c SHA256SUMS
+sha256sum ffmpeg-8.0.3-p3-W1.tar ffmpeg-8.0.3-p3-corresponding-source.tar
 ```
 
-Applications built against these releases pin the asset's SHA-256. A build fails if the downloaded file differs.
+Compare the output with the SHA-256 values in the release notes. Applications built against these releases pin
+the asset's SHA-256. A build fails if the downloaded file differs.
 
 ## Rebuilding from source
 
-The corresponding-source archive contains everything needed:
-1. Check the upstream tarball against its `.asc` signature.
-2. Configure with the line recorded in `BUILDINFO.txt` for the target.
-3. Build.
+The corresponding-source archive contains everything needed; its `README.txt` gives the exact steps:
+1. `ffmpeg_fetch.sh` checks the upstream tarball, its signature and FFmpeg's key against pinned values and unpacks
+   the source.
+2. `ffmpeg_build.sh` configures with the line recorded in `BUILDINFO.txt` and builds.
 
 For `W1` the build is a cross-compile with `x86_64-w64-mingw32-gcc`. The MSVC import libraries (`*.lib`) are then
-generated from the `.def` files with `lib.exe /def:<name>.def /machine:x64 /Brepro`. That step does not change the
-DLLs.
+generated from the `.def` files with `ffmpeg_finalize_msvc.py` (`lib.exe /def:<name>.def /machine:x64 /Brepro`).
+That step does not change the DLLs.
 
 ## Licence
 
